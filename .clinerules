@@ -1,0 +1,42 @@
+# Four Fours Devvit — Project Rules
+
+## Stack
+- Node 22, TypeScript strict mode
+- Devvit webview template (Vite + React + Tailwind)
+- Reddit's Redis for all persistence — no external databases
+- No Supabase, no Firebase, no external auth
+
+## Commits
+- Conventional commits: feat: / fix: / chore: / refactor: / test:
+- One logical change per commit
+- Feature branches off main, PR before merge
+
+## Code style
+- TypeScript strict: no `any`, no implicit returns
+- Explicit return types on all exported functions
+- Named exports preferred over default exports (exception: React components)
+- No inline styles — Tailwind utility classes only in client code
+- All Redis keys defined as constants in `src/server/redis.ts`, never hardcoded inline
+
+## Architecture rules
+- Game logic (parser, validator, puzzle seed) lives in `src/client/game/` — pure functions, no side effects, no Devvit imports
+- All Reddit API calls and Redis reads/writes live in `src/server/` — never in client code
+- Webview ↔ server communication only via typed messages (`INIT`, `SOLVE`)
+- Message types defined in `src/server/types.ts` and `src/client/types.ts` — keep in sync manually
+
+## Testing
+- Unit tests for parser.ts and validator.ts — these are the critical path
+- Test edge cases: exactly 4 fours, concatenation (44/444), √4, division by zero, .4 decimal
+- No tests required for UI components in v1
+
+## Devvit-specific
+- Never call `context.reddit.*` from inside webview code — server only
+- Always guard mod menu actions against duplicate daily posts (check `posted:{YYYY-MM-DD}` key)
+- Scheduler job must be registered at module load time, not inside a handler
+- Preview component must be Blocks (not webview) — keep it static for v1
+
+## Do not
+- Do not add animation beyond the single expression-display fade
+- Do not fetch any external URLs from the webview
+- Do not store PII beyond Reddit username (which Reddit already owns)
+- Do not add a backend outside of Devvit's provided infrastructure
