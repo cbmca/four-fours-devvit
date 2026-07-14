@@ -9,6 +9,7 @@
     "noImplicitReturns": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "types": ["node"],
     "noEmit": true
   },
   "include": ["src/server/**/*", "src/shared/**/*"]

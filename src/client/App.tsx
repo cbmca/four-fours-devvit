@@ -1,15 +1,16 @@
 import { useEffect, useReducer } from 'react';
-import type { GameState, ServerMessage, ClientMessage } from './types.js';
+import type { InitResponse, SolveResponse } from '../shared/api.js';
+import type { GameState } from './types.js';
 import Board from './components/Board.js';
 import Result from './components/Result.js';
 
 // ─── State machine ────────────────────────────────────────────────────────────
 
 type Action =
-  | { type: 'SERVER_INIT'; payload: Extract<ServerMessage, { type: 'INIT_RESPONSE' }> }
-  | { type: 'SERVER_SOLVE'; payload: Extract<ServerMessage, { type: 'SOLVE_RESPONSE' }> }
+  | { type: 'INIT_LOADED'; payload: InitResponse }
   | { type: 'SET_EXPRESSION'; expression: string }
-  | { type: 'SOLVED_LOCALLY'; expression: string; timeMs: number; operators: number }
+  | { type: 'SOLVED_LOCALLY'; timeMs: number }
+  | { type: 'SOLVE_RESULT'; payload: SolveResponse }
   | { type: 'ERROR'; message: string };
 
 const initialState: GameState = {
@@ -27,7 +28,7 @@ const initialState: GameState = {
 
 function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
-    case 'SERVER_INIT':
+    case 'INIT_LOADED':
       return {
         ...state,
         phase: action.payload.alreadySolved ? 'solved' : 'playing',
@@ -50,7 +51,10 @@ function reducer(state: GameState, action: Action): GameState {
     case 'SOLVED_LOCALLY':
       return { ...state, phase: 'solved', solvedTimeMs: action.timeMs };
 
-    case 'SERVER_SOLVE':
+    case 'SOLVE_RESULT':
+      if (!action.payload.success) {
+        return { ...state, leaderboard: action.payload.leaderboard };
+      }
       return {
         ...state,
         leaderboard: action.payload.leaderboard,
@@ -65,42 +69,44 @@ function reducer(state: GameState, action: Action): GameState {
   }
 }
 
-// ─── Devvit message bridge ────────────────────────────────────────────────────
-
-function sendToDevvit(message: ClientMessage): void {
-  window.parent.postMessage({ type: 'devvit-message', data: { message } }, '*');
-}
-
 // ─── App ──────────────────────────────────────────────────────────────────────
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
-    // Listen for messages from Devvit server
-    const handler = (event: MessageEvent) => {
-      const msg = event.data?.data?.message as ServerMessage | undefined;
-      if (!msg) return;
-
-      if (msg.type === 'INIT_RESPONSE') {
-        dispatch({ type: 'SERVER_INIT', payload: msg });
+    (async () => {
+      try {
+        const res = await fetch('/api/init');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data: InitResponse = await res.json();
+        dispatch({ type: 'INIT_LOADED', payload: data });
+      } catch (err) {
+        dispatch({
+          type: 'ERROR',
+          message: err instanceof Error ? err.message : 'Failed to load puzzle',
+        });
       }
-      if (msg.type === 'SOLVE_RESPONSE') {
-        dispatch({ type: 'SERVER_SOLVE', payload: msg });
-      }
-    };
-
-    window.addEventListener('message', handler);
-
-    // Request initial data from server
-    sendToDevvit({ type: 'INIT' });
-
-    return () => window.removeEventListener('message', handler);
+    })();
   }, []);
 
-  const handleSolve = (expression: string, timeMs: number, operators: number) => {
-    dispatch({ type: 'SOLVED_LOCALLY', expression, timeMs, operators });
-    sendToDevvit({ type: 'SOLVE', expression, timeMs, operators });
+  const handleSolve = async (expression: string, timeMs: number) => {
+    dispatch({ type: 'SOLVED_LOCALLY', timeMs });
+    try {
+      const res = await fetch('/api/solve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expression, timeMs }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data: SolveResponse = await res.json();
+      dispatch({ type: 'SOLVE_RESULT', payload: data });
+    } catch (err) {
+      dispatch({
+        type: 'ERROR',
+        message: err instanceof Error ? err.message : 'Failed to submit solve',
+      });
+    }
   };
 
   if (state.phase === 'loading') {

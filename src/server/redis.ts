@@ -1,5 +1,5 @@
-import type { RedisClient } from '@devvit/public-api';
-import type { DateKey, ScoreEntry, LeaderboardEntry } from './types.js';
+import { redis } from '@devvit/web/server';
+import type { DateKey, ScoreEntry, LeaderboardEntry } from '../shared/api.js';
 
 // ─── Key constants ────────────────────────────────────────────────────────────
 // Never hardcode these strings outside this file.
@@ -12,65 +12,40 @@ export const KEYS = {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-export async function getPuzzleTarget(
-  redis: RedisClient,
-  date: DateKey
-): Promise<number | null> {
+export async function getPuzzleTarget(date: DateKey): Promise<number | null> {
   const val = await redis.get(KEYS.puzzle(date));
   return val ? parseInt(val, 10) : null;
 }
 
-export async function setPuzzleTarget(
-  redis: RedisClient,
-  date: DateKey,
-  target: number
-): Promise<void> {
+export async function setPuzzleTarget(date: DateKey, target: number): Promise<void> {
   await redis.set(KEYS.puzzle(date), String(target));
 }
 
-export async function hasPostedToday(
-  redis: RedisClient,
-  date: DateKey
-): Promise<boolean> {
+export async function hasPostedToday(date: DateKey): Promise<boolean> {
   const val = await redis.get(KEYS.posted(date));
   return val === '1';
 }
 
-export async function markPostedToday(
-  redis: RedisClient,
-  date: DateKey
-): Promise<void> {
+export async function markPostedToday(date: DateKey): Promise<void> {
   await redis.set(KEYS.posted(date), '1');
 }
 
-export async function getScore(
-  redis: RedisClient,
-  date: DateKey,
-  username: string
-): Promise<ScoreEntry | null> {
+export async function getScore(date: DateKey, username: string): Promise<ScoreEntry | null> {
   const val = await redis.get(KEYS.score(date, username));
   return val ? (JSON.parse(val) as ScoreEntry) : null;
 }
 
-export async function saveScore(
-  redis: RedisClient,
-  date: DateKey,
-  entry: ScoreEntry
-): Promise<void> {
+export async function saveScore(date: DateKey, entry: ScoreEntry): Promise<void> {
   const key = KEYS.score(date, entry.username);
   await redis.set(key, JSON.stringify(entry));
   // sorted set: score = timeMs (lower is better)
   await redis.zAdd(KEYS.leaderboard(date), {
-    score: entry.timeMs,
     member: entry.username,
+    score: entry.timeMs,
   });
 }
 
-export async function getLeaderboard(
-  redis: RedisClient,
-  date: DateKey,
-  limit = 10
-): Promise<LeaderboardEntry[]> {
+export async function getLeaderboard(date: DateKey, limit = 10): Promise<LeaderboardEntry[]> {
   // zRange with rev=false gives lowest timeMs first (fastest)
   const members = await redis.zRange(KEYS.leaderboard(date), 0, limit - 1, {
     by: 'rank',
@@ -79,7 +54,7 @@ export async function getLeaderboard(
   const entries: LeaderboardEntry[] = [];
   for (let i = 0; i < members.length; i++) {
     const username = members[i].member;
-    const score = await getScore(redis, date, username);
+    const score = await getScore(date, username);
     if (score) {
       entries.push({
         rank: i + 1,

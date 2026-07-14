@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { validateExpression, countOperators } from '../../shared/game/validator.js';
+import { useState } from 'react';
+import { validateExpression } from '../../shared/game/validator.js';
 import { parseExpression } from '../../shared/game/parser.js';
 import NumPad from './NumPad.js';
 
@@ -8,7 +8,7 @@ type BoardProps = {
   date: string;
   expression: string;
   onExpressionChange: (expr: string) => void;
-  onSolve: (expression: string, timeMs: number, operators: number) => void;
+  onSolve: (expression: string, timeMs: number) => void;
   startTime: number;
 };
 
@@ -61,8 +61,7 @@ export default function Board({
 
     // Solved!
     const timeMs = Date.now() - startTime;
-    const operators = countOperators(expression);
-    onSolve(expression, timeMs, operators);
+    onSolve(expression, timeMs);
   };
 
   const fourCountColor =

@@ -1,43 +1,6 @@
-// Client-side types — keep in sync with src/server/types.ts
+import type { LeaderboardEntry } from '../shared/api.js';
 
-export type LeaderboardEntry = {
-  rank: number;
-  username: string;
-  timeMs: number;
-  operators: number;
-};
-
-export type ScoreEntry = {
-  username: string;
-  solvedAt: string;
-  timeMs: number;
-  operators: number;
-  attempts: number;
-};
-
-// Webview → Server
-export type ClientMessage =
-  | { type: 'INIT' }
-  | { type: 'SOLVE'; expression: string; timeMs: number; operators: number };
-
-// Server → Webview
-export type ServerMessage =
-  | {
-      type: 'INIT_RESPONSE';
-      target: number;
-      date: string;
-      username: string;
-      leaderboard: LeaderboardEntry[];
-      alreadySolved: boolean;
-      myScore?: ScoreEntry;
-    }
-  | {
-      type: 'SOLVE_RESPONSE';
-      success: boolean;
-      rank: number;
-      leaderboard: LeaderboardEntry[];
-      error?: string;
-    };
+export type { LeaderboardEntry } from '../shared/api.js';
 
 // Internal game state
 export type GamePhase = 'loading' | 'playing' | 'solved' | 'error';

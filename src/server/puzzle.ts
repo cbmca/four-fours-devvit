@@ -1,4 +1,4 @@
-import type { DateKey } from './types.js';
+import type { DateKey } from '../shared/api.js';
 
 /**
  * Returns today's date as a 'YYYY-MM-DD' key in UTC.
