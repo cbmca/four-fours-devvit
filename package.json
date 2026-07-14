@@ -14,7 +14,7 @@
     "dev:devvit": "devvit playtest YOUR_SUBREDDIT_NAME",
     "build": "vite build src/client --config vite.config.ts && tsc -p tsconfig.server.json",
     "upload": "devvit upload",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json"
   },
   "dependencies": {
     "@devvit/public-api": "^0.11.0",
