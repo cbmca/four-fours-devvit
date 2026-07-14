@@ -19,10 +19,12 @@
 - All Redis keys defined as constants in `src/server/redis.ts`, never hardcoded inline
 
 ## Architecture rules
-- Game logic (parser, validator, puzzle seed) lives in `src/client/game/` — pure functions, no side effects, no Devvit imports
+- Game logic (parser, validator, operators) lives in `src/shared/game/` — pure functions, no side effects, no Devvit imports. Imported by both the client (live UI feedback) and the server (authoritative SOLVE validation) so the two never drift.
+- Puzzle seed generation (`generateTarget`) lives in `src/server/puzzle.ts` — server-only, not shared, since only the server needs it.
 - All Reddit API calls and Redis reads/writes live in `src/server/` — never in client code
 - Webview ↔ server communication only via typed messages (`INIT`, `SOLVE`)
 - Message types defined in `src/server/types.ts` and `src/client/types.ts` — keep in sync manually
+- The server re-validates every SOLVE against `src/shared/game/validator.ts` before writing a score — never trust the client's claimed result
 
 ## Testing
 - Unit tests for parser.ts and validator.ts — these are the critical path

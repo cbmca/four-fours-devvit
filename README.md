@@ -49,17 +49,18 @@ npm run upload
 
 ```
 src/
+├── shared/     # Pure game logic — imported by both client and server
+│   └── game/
+│       ├── parser.ts     # recursive descent expression evaluator
+│       ├── validator.ts  # four-4s rule checker
+│       └── operators.ts  # operator table
 ├── server/     # Devvit layer — runs on Reddit's infra
-│   ├── main.ts      # scheduler, menu action, message handler
+│   ├── main.ts      # scheduler, menu action, message handler, SOLVE validation
 │   ├── redis.ts     # all Redis helpers (no inline keys)
 │   ├── puzzle.ts    # date-seeded target generator
 │   └── types.ts     # shared message types
 └── client/     # Webview — React app in an iframe
     ├── App.tsx       # state machine + Devvit message bridge
-    ├── game/
-    │   ├── parser.ts     # recursive descent expression evaluator
-    │   ├── validator.ts  # four-4s rule checker
-    │   └── operators.ts  # operator table
     └── components/
         ├── Board.tsx       # main game UI
         ├── NumPad.tsx      # tap input

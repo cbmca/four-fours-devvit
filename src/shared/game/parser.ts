@@ -8,7 +8,7 @@
  *   1. + -
  *   2. × ÷
  *   3. ^ (right-associative)
- *   4. √ (unary prefix, applies to next atom)
+ *   4. unary - , √ (prefix, applies to next atom)
  *   5. atoms: numbers, (expr)
  *
  * Returns { value, fourCount, error }
@@ -150,14 +150,22 @@ class Parser {
     return base;
   }
 
-  // unary = '√' unary | atom
+  // unary = '-' unary | '√' unary | atom
   private unary(): number {
-    if (this.peek().kind === 'sqrt') {
+    const t = this.peek();
+
+    if (t.kind === 'op' && t.op === '-') {
+      this.consume();
+      return -this.unary();
+    }
+
+    if (t.kind === 'sqrt') {
       this.consume();
       const val = this.unary();
       if (val < 0) throw new Error('Square root of negative number');
       return Math.sqrt(val);
     }
+
     return this.atom();
   }
 

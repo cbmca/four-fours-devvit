@@ -10,6 +10,7 @@ import {
   getLeaderboard,
 } from './redis.js';
 import type { ClientMessage, ServerMessage } from './types.js';
+import { validateExpression, countOperators } from '../shared/game/validator.js';
 
 Devvit.configure({
   redditAPI: true,
@@ -126,13 +127,24 @@ Devvit.addCustomPostType({
             return;
           }
 
-          // TODO: server-side expression validation (re-implement parser in server
-          // for anti-cheat in a future phase — for v1, trust the client)
+          const target = (await getPuzzleTarget(context.redis, today)) ?? generateTarget(today);
+          const validation = validateExpression(message.expression, target);
+          if (!validation.valid || !validation.solves) {
+            hook.postMessage({
+              type: 'SOLVE_RESPONSE',
+              success: false,
+              rank: 0,
+              leaderboard: await getLeaderboard(context.redis, today),
+              error: validation.error ?? `Expression evaluates to ${validation.value}, not ${target}`,
+            });
+            return;
+          }
+
           const entry = {
             username,
             solvedAt: new Date().toISOString(),
             timeMs: message.timeMs,
-            operators: message.operators,
+            operators: countOperators(message.expression),
             attempts: 1,
           };
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { validateExpression, countOperators } from '../game/validator.js';
-import { parseExpression } from '../game/parser.js';
+import { validateExpression, countOperators } from '../../shared/game/validator.js';
+import { parseExpression } from '../../shared/game/parser.js';
 import NumPad from './NumPad.js';
 
 type BoardProps = {
@@ -21,7 +21,6 @@ export default function Board({
   startTime,
 }: BoardProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [shakeKey, setShakeKey] = useState(0);
 
   // Live parse for four-count and preview value
   const liveResult = expression ? parseExpression(expression) : null;
@@ -43,6 +42,7 @@ export default function Board({
       handleCheck();
       return;
     }
+    setFeedback(null);
     onExpressionChange(expression + token);
   };
 
@@ -51,13 +51,11 @@ export default function Board({
 
     if (!result.valid) {
       setFeedback(result.error);
-      setShakeKey((k) => k + 1); // trigger shake animation
       return;
     }
 
     if (!result.solves) {
       setFeedback(`= ${result.value} — not ${target}`);
-      setShakeKey((k) => k + 1);
       return;
     }
 
@@ -91,15 +89,13 @@ export default function Board({
       {/* Expression display */}
       <div className="mx-5 mb-3">
         <div
-          key={shakeKey}
           className={`
             min-h-[56px] px-4 py-3 rounded-xl bg-[#1E2130] border
             font-mono text-xl tracking-wide
             flex items-center
-            transition-all duration-150
-            ${shakeKey > 0 ? 'border-red-500/60' : 'border-[#2A2F45]'}
+            transition-colors duration-150
+            ${feedback ? 'border-red-500/60' : 'border-[#2A2F45]'}
           `}
-          style={{ animation: shakeKey > 0 ? 'shake 0.3s ease' : undefined }}
         >
           <span className="flex-1 text-white">
             {expression || <span className="text-gray-600">Build your expression…</span>}
@@ -126,15 +122,6 @@ export default function Board({
       <div className="flex-1 flex items-end pb-4 px-3">
         <NumPad onToken={handleToken} />
       </div>
-
-      {/* Shake keyframe */}
-      <style>{`
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          25% { transform: translateX(-6px); }
-          75% { transform: translateX(6px); }
-        }
-      `}</style>
     </div>
   );
 }
