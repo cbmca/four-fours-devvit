@@ -30,8 +30,8 @@ means a more elegant solve, so the "obvious" answer often isn't the best one.
 5. On a correct solve, see your time, rank, and the day's leaderboard — and copy a share
    card to post your result elsewhere.
 
-A new puzzle posts automatically every day at midnight UTC — no need to check back for
-a mod to put one up.
+A new puzzle posts automatically every day at 6:00 AM Eastern (11:00 UTC) — no need to
+check back for a mod to put one up.
 
 ## Changelog
 
