@@ -1,4 +1,4 @@
-import { Devvit } from '@devvit/public-api';
+import { Devvit, useWebView } from '@devvit/public-api';
 import { getTodayKey, generateTarget } from './puzzle.js';
 import {
   getPuzzleTarget,
@@ -83,10 +83,9 @@ Devvit.addMenuItem({
 Devvit.addCustomPostType({
   name: 'Four Fours',
   render: (context) => {
-    return context.ui.webView({
-      id: 'four-fours-webview',
+    const webView = useWebView<ClientMessage, ServerMessage>({
       url: 'index.html',
-      onMessage: async (message: ClientMessage) => {
+      onMessage: async (message, hook) => {
         const today = getTodayKey();
 
         if (message.type === 'INIT') {
@@ -99,7 +98,7 @@ Devvit.addCustomPostType({
           const username = user?.username ?? 'anonymous';
           const myScore = await getScore(context.redis, today, username);
 
-          const response: ServerMessage = {
+          hook.postMessage({
             type: 'INIT_RESPONSE',
             target: target ?? generateTarget(today),
             date: today,
@@ -107,27 +106,23 @@ Devvit.addCustomPostType({
             leaderboard,
             alreadySolved: !!myScore,
             myScore: myScore ?? undefined,
-          };
-
-          context.ui.webView.postMessage('four-fours-webview', response);
+          });
         }
 
         if (message.type === 'SOLVE') {
           const user = await context.reddit.getCurrentUser();
           const username = user?.username ?? 'anonymous';
-          const target = await getPuzzleTarget(context.redis, today);
 
           // Check not already solved
           const existing = await getScore(context.redis, today, username);
           if (existing) {
-            const response: ServerMessage = {
+            hook.postMessage({
               type: 'SOLVE_RESPONSE',
               success: false,
               rank: 0,
               leaderboard: await getLeaderboard(context.redis, today),
               error: 'Already solved today',
-            };
-            context.ui.webView.postMessage('four-fours-webview', response);
+            });
             return;
           }
 
@@ -145,17 +140,38 @@ Devvit.addCustomPostType({
           const leaderboard = await getLeaderboard(context.redis, today);
           const rank = leaderboard.findIndex((e) => e.username === username) + 1;
 
-          const response: ServerMessage = {
+          hook.postMessage({
             type: 'SOLVE_RESPONSE',
             success: true,
             rank,
             leaderboard,
-          };
-
-          context.ui.webView.postMessage('four-fours-webview', response);
+          });
         }
       },
-      size: 'tall',
+    });
+
+    return Devvit.createElement('vstack', {
+      height: 'fill',
+      width: 'fill',
+      alignment: 'center middle',
+      gap: 'medium',
+      children: [
+        Devvit.createElement('text', {
+          size: 'xxlarge',
+          weight: 'bold',
+          children: '🔢 Four Fours',
+        }),
+        Devvit.createElement('text', {
+          size: 'medium',
+          color: 'neutral-content-weak',
+          children: 'Daily math puzzle — four 4s, one target.',
+        }),
+        Devvit.createElement('button', {
+          appearance: 'primary',
+          onPress: () => webView.mount(),
+          children: 'Play',
+        }),
+      ],
     });
   },
 });
