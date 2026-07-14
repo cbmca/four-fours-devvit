@@ -11,6 +11,7 @@ import {
 } from './redis.js';
 import type { ClientMessage, ServerMessage } from './types.js';
 import { validateExpression, countOperators } from '../shared/game/validator.js';
+import { buildPreview } from './preview.js';
 
 Devvit.configure({
   redditAPI: true,
@@ -55,24 +56,7 @@ Devvit.addMenuItem({
     await context.reddit.submitPost({
       subredditName,
       title: `Four Fours — ${today} | Daily Math Puzzle`,
-      preview: Devvit.createElement('blocks', {
-        children: [
-          Devvit.createElement('vstack', {
-            alignment: 'center middle',
-            children: [
-              Devvit.createElement('text', {
-                size: 'xxlarge',
-                weight: 'bold',
-                children: '🔢 Four Fours',
-              }),
-              Devvit.createElement('text', {
-                size: 'large',
-                children: 'Loading puzzle...',
-              }),
-            ],
-          }),
-        ],
-      }),
+      preview: buildPreview(target),
     });
 
     await markPostedToday(context.redis, today);

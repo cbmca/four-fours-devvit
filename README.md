@@ -80,8 +80,8 @@ src/
 ## Build phases
 
 - [x] Phase 0 — Scaffold
-- [ ] Phase 1 — Game logic (parser, validator)
-- [ ] Phase 2 — Webview UI
-- [ ] Phase 3 — Devvit server layer
-- [ ] Phase 4 — Leaderboard + share card
-- [ ] Phase 5 — Polish + App Directory submission
+- [x] Phase 1 — Game logic (parser, validator, unit tests)
+- [x] Phase 2 — Webview UI
+- [x] Phase 3 — Devvit server layer (server-validated solves, `useWebView` hook)
+- [x] Phase 4 — Leaderboard + share card
+- [ ] Phase 5 — Polish + App Directory submission (preview art done; still needs a real playtest on a test subreddit, YOUR_SUBREDDIT_NAME / YOUR_REDDIT_USERNAME placeholders filled in, and an actual `devvit upload`)
