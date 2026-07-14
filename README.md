@@ -104,5 +104,17 @@ The client never talks to the server via `postMessage` — it's plain `fetch()` 
       Devvit Web after the old one silently stopped rendering on the live platform.
       Confirmed working end-to-end on `r/four_fours_game_dev`: splash screen, tap to
       expand into the real game, solve flow, leaderboard.
+- [x] Production subreddit — `r/FourFours` created, branded (icon + banner in
+      `assets/`, generated via `scripts/generate-subreddit-assets.py`), app uploaded as
+      `@latest` (v0.0.2) and installed via `devvit install r/FourFours four-fours-game`.
 - [ ] App Directory submission — broader playtest pass (multiple solvers, leaderboard
-      ordering, error states), then a final `devvit upload` for public review.
+      ordering, error states), then public review submission.
+
+## Subreddits
+
+- **`r/four_fours_game_dev`** — private playtest subreddit, auto-created by `devvit
+  playtest`. Iterate here; `dev.subreddit` in `devvit.json` points at it.
+- **`r/FourFours`** — the real, public-facing home for the game. Installed manually via
+  `devvit install` (not `devvit playtest`) so it only ever runs `@latest` uploaded
+  builds, not in-progress dev code. Re-run `npm run upload` then
+  `npx devvit install r/FourFours four-fours-game` to push a new release here.
