@@ -49,6 +49,7 @@ export type GameState = {
   username: string | null;
   expression: string;
   startTime: number | null;
+  solvedTimeMs: number | null;
   leaderboard: LeaderboardEntry[];
   myRank: number | null;
   errorMessage: string | null;

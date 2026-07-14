@@ -78,7 +78,7 @@ export async function getLeaderboard(
 
   const entries: LeaderboardEntry[] = [];
   for (let i = 0; i < members.length; i++) {
-    const username = members[i];
+    const username = members[i].member;
     const score = await getScore(redis, date, username);
     if (score) {
       entries.push({

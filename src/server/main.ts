@@ -133,12 +133,11 @@ Devvit.addCustomPostType({
 
           // TODO: server-side expression validation (re-implement parser in server
           // for anti-cheat in a future phase — for v1, trust the client)
-          const now = Date.now();
           const entry = {
             username,
-            solvedAt: new Date(now).toISOString(),
-            timeMs: now, // client should send actual elapsed ms in SOLVE message — refine in Phase 4
-            operators: 0, // refine in Phase 4
+            solvedAt: new Date().toISOString(),
+            timeMs: message.timeMs,
+            operators: message.operators,
             attempts: 1,
           };
 

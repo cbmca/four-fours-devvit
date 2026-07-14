@@ -8,7 +8,7 @@ type ResultProps = {
   username: string;
   rank: number | null;
   leaderboard: LeaderboardEntry[];
-  startTime: number;
+  timeMs: number;
 };
 
 function formatTime(ms: number): string {
@@ -24,11 +24,10 @@ export default function Result({
   username,
   rank,
   leaderboard,
-  startTime,
+  timeMs,
 }: ResultProps) {
   const [copied, setCopied] = useState(false);
-  const elapsed = Date.now() - startTime;
-  const timeStr = formatTime(elapsed);
+  const timeStr = formatTime(timeMs);
 
   const shareText = [
     `Four Fours — ${date}`,

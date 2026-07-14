@@ -21,7 +21,7 @@ export type LeaderboardEntry = {
 // Webview → Server messages
 export type ClientMessage =
   | { type: 'INIT' }
-  | { type: 'SOLVE'; expression: string };
+  | { type: 'SOLVE'; expression: string; timeMs: number; operators: number };
 
 // Server → Webview messages
 export type ServerMessage =

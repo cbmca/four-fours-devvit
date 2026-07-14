@@ -19,6 +19,7 @@ const initialState: GameState = {
   username: null,
   expression: '',
   startTime: null,
+  solvedTimeMs: null,
   leaderboard: [],
   myRank: null,
   errorMessage: null,
@@ -35,6 +36,7 @@ function reducer(state: GameState, action: Action): GameState {
         username: action.payload.username,
         leaderboard: action.payload.leaderboard,
         startTime: Date.now(),
+        solvedTimeMs: action.payload.myScore?.timeMs ?? null,
         myRank: action.payload.myScore
           ? action.payload.leaderboard.findIndex(
               (e) => e.username === action.payload.username
@@ -46,7 +48,7 @@ function reducer(state: GameState, action: Action): GameState {
       return { ...state, expression: action.expression };
 
     case 'SOLVED_LOCALLY':
-      return { ...state, phase: 'solved' };
+      return { ...state, phase: 'solved', solvedTimeMs: action.timeMs };
 
     case 'SERVER_SOLVE':
       return {
@@ -128,7 +130,7 @@ export default function App() {
         username={state.username!}
         rank={state.myRank}
         leaderboard={state.leaderboard}
-        startTime={state.startTime!}
+        timeMs={state.solvedTimeMs!}
       />
     );
   }
