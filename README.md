@@ -11,23 +11,26 @@ Built on [Devvit](https://developers.reddit.com/docs/dev_guide) — Reddit's nat
 ### Prerequisites
 - Node 22
 - A Reddit account
-- A test subreddit (create one at reddit.com → "Create a Community", keep it under 200 members)
 
 ### Setup
 
 ```bash
 npm install
 
-# Authenticate with Reddit
+# Authenticate with Reddit — opens a browser tab to approve the CLI
 npm run login
 
-# Register the app remotely
-npm run devvit:init
+# Register the app with Reddit's backend (one-time, required before playtest works)
+npm run upload
 ```
 
-Then open `package.json` and replace `YOUR_SUBREDDIT_NAME` in the `dev:devvit` script with your test subreddit name (just the name, not the full URL).
+No need to manually create a test subreddit — `devvit playtest` (below) auto-creates one
+the first time it runs (`r/four_fours_game_dev` for this app) and records it in
+`devvit.json`'s `dev.subreddit` field, since no subreddit is hardcoded in `dev:devvit`.
 
-Also update `devvit.yaml` — replace `YOUR_REDDIT_USERNAME` with your Reddit username.
+`devvit upload` will prompt interactively for an app name (must be globally unique across
+Reddit, like a username) and whether the app is NSFW — run it in a real terminal, not
+piped, since the prompts don't handle piped input well.
 
 ### Development
 
@@ -35,7 +38,9 @@ Also update `devvit.yaml` — replace `YOUR_REDDIT_USERNAME` with your Reddit us
 npm run dev
 ```
 
-Navigate to your test subreddit → click the `⋯` overflow menu → "Post Today's Four Fours" to create a post. Tap the post to play.
+Navigate to your test subreddit (check `devvit.json`'s `dev.subreddit` field, or the URL
+`npm run dev` prints) → click the `⋯` overflow menu → "Post Today's Four Fours" to create
+a post. Tap the post to play.
 
 ### Upload to App Directory
 
@@ -84,4 +89,4 @@ src/
 - [x] Phase 2 — Webview UI
 - [x] Phase 3 — Devvit server layer (server-validated solves, `useWebView` hook)
 - [x] Phase 4 — Leaderboard + share card
-- [ ] Phase 5 — Polish + App Directory submission (preview art done; still needs a real playtest on a test subreddit, YOUR_SUBREDDIT_NAME / YOUR_REDDIT_USERNAME placeholders filled in, and an actual `devvit upload`)
+- [ ] Phase 5 — App registered (`four-fours-game`) and installed on `r/four_fours_game_dev`; first live post rendered blank (`height: 'fill'` isn't a valid Blocks size — fixed to `'100%'`, redeployed, not yet re-verified). Still needs a confirmed working playtest and final `devvit upload` for App Directory review.

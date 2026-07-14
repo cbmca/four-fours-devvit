@@ -8,10 +8,9 @@
   },
   "scripts": {
     "login": "devvit login",
-    "devvit:init": "devvit new four-fours --template=react",
     "dev": "concurrently \"npm run dev:vite\" \"npm run dev:devvit\"",
     "dev:vite": "vite src/client --config vite.config.ts",
-    "dev:devvit": "devvit playtest YOUR_SUBREDDIT_NAME",
+    "dev:devvit": "devvit playtest",
     "build": "vite build src/client --config vite.config.ts && tsc -p tsconfig.server.json",
     "upload": "devvit upload",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",

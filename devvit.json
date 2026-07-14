@@ -1,0 +1,12 @@
+{
+  "name": "four-fours-game",
+  "blocks": {
+    "entry": "src/server/main.ts"
+  },
+  "media": {
+    "dir": "assets/"
+  },
+  "dev": {
+    "subreddit": "four_fours_game_dev"
+  }
+}

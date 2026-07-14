@@ -7,8 +7,8 @@ import { Devvit } from '@devvit/public-api';
  */
 export function buildPreview(target: number): JSX.Element {
   return Devvit.createElement('vstack', {
-    height: 'fill',
-    width: 'fill',
+    height: '100%',
+    width: '100%',
     alignment: 'center middle',
     gap: 'medium',
     backgroundColor: '#0F1117',
