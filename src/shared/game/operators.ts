@@ -11,8 +11,10 @@ export const OPERATORS: Record<Operator, { precedence: number; label: string }> 
   '^': { precedence: 3, label: '^' },
 };
 
-// √ is a unary prefix operator — handled separately in the parser
-// It applies only to the immediately following number or parenthesized group
+// √ is a unary prefix operator, ! is a postfix operator — both handled
+// separately in the parser rather than through the binary OPERATORS table.
+// √ applies to the immediately following number or parenthesized group;
+// ! applies to the immediately preceding one.
 
 export const NUMPAD_TOKENS = [
   // Row 1 — fours
@@ -28,9 +30,10 @@ export const NUMPAD_TOKENS = [
   // Row 3 — advanced
   { token: '^', label: '^', type: 'operator' },
   { token: '√', label: '√', type: 'unary' },
+  { token: '!', label: '!', type: 'postfix' },
   { token: '(', label: '(', type: 'paren' },
+  // Row 4 — paren + control
   { token: ')', label: ')', type: 'paren' },
-  // Row 4 — control
   { token: 'CLEAR', label: 'Clear', type: 'control' },
   { token: 'BACK', label: '⌫', type: 'control' },
   // Row 5 — submit

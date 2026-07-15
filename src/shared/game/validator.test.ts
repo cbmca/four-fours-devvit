@@ -42,6 +42,13 @@ describe('validateExpression', () => {
     const r = validateExpression('4÷.4÷4×4', 10);
     expect(r.solves).toBe(true);
   });
+
+  it('solves a target using factorial', () => {
+    const r = validateExpression('4!+4+4-4', 28);
+    expect(r.valid).toBe(true);
+    expect(r.solves).toBe(true);
+    expect(r.fourCount).toBe(4);
+  });
 });
 
 describe('countOperators', () => {
@@ -52,6 +59,10 @@ describe('countOperators', () => {
   it('counts unary operators (√ and leading -)', () => {
     expect(countOperators('√4+4')).toBe(2);
     expect(countOperators('-4+4')).toBe(2);
+  });
+
+  it('counts the postfix factorial operator', () => {
+    expect(countOperators('4!+4')).toBe(2);
   });
 
   it('returns 0 for an expression with no operators', () => {

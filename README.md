@@ -12,7 +12,7 @@ a day, everyone in the community sees the same target number. The challenge is t
 it using exactly four 4s and any combination of:
 
 - Addition, subtraction, multiplication, division (`+ − × ÷`)
-- Exponents (`^`) and square root (`√`)
+- Exponents (`^`), square root (`√`), and factorial (`!`)
 - Decimals (`.4`) and concatenation (`44`, `444`)
 - Parentheses for grouping
 
@@ -35,6 +35,9 @@ check back for a mod to put one up.
 
 ## Changelog
 
+- **v0.0.6** — Added factorial (`!`) as an operator. Binds tighter than `^`, `√`, and
+  unary `-` (so `4!^√4` is `(4!)^2`, not some other grouping); requires a non-negative
+  integer operand.
 - **v0.0.3** — Daily puzzle now posts itself automatically via Devvit's scheduler
   (previously required a moderator to trigger it manually each day).
 - **v0.0.2** — Migrated to the Devvit Web platform (Hono server, React webview via

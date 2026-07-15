@@ -92,4 +92,44 @@ describe('parseExpression', () => {
     expect(r.value).toBeNull();
     expect(r.error).toMatch(/parenthesis/i);
   });
+
+  it('evaluates factorial', () => {
+    const r = parseExpression('4!');
+    expect(r.value).toBe(24);
+    expect(r.fourCount).toBe(1);
+  });
+
+  it('evaluates factorial of zero', () => {
+    const r = parseExpression('(4-4)!');
+    expect(r.value).toBe(1);
+  });
+
+  it('binds factorial tighter than exponentiation', () => {
+    // (4!)^(√4), i.e. 24^2, not some other grouping
+    const r = parseExpression('4!^√4');
+    expect(r.value).toBe(576);
+  });
+
+  it('binds factorial tighter than unary minus and sqrt', () => {
+    expect(parseExpression('-4!').value).toBe(-24);
+    expect(parseExpression('√4!').value).toBeCloseTo(Math.sqrt(24));
+  });
+
+  it('errors on factorial of a negative number', () => {
+    const r = parseExpression('(4-44)!');
+    expect(r.value).toBeNull();
+    expect(r.error).toMatch(/non-negative integer/i);
+  });
+
+  it('errors on factorial of a non-integer', () => {
+    const r = parseExpression('.4!');
+    expect(r.value).toBeNull();
+    expect(r.error).toMatch(/non-negative integer/i);
+  });
+
+  it('treats an overflowing factorial as a non-finite result', () => {
+    const r = parseExpression('444!');
+    expect(r.value).toBeNull();
+    expect(r.error).toMatch(/not finite/i);
+  });
 });

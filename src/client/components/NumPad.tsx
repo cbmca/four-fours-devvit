@@ -25,11 +25,12 @@ const KEYS: Key[][] = [
   [
     { token: '^', label: 'xʸ' },
     { token: '√', label: '√' },
+    { token: '!', label: '!' },
     { token: '(', label: '(' },
-    { token: ')', label: ')' },
   ],
   [
-    { token: 'CLEAR', label: 'Clear', span: 2, variant: 'danger' },
+    { token: ')', label: ')' },
+    { token: 'CLEAR', label: 'Clear', variant: 'danger' },
     { token: 'BACK', label: '⌫', span: 2 },
   ],
   [

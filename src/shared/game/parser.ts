@@ -2,14 +2,15 @@
  * Four Fours expression parser.
  *
  * Supports: 4, 44, 444, .4, 4.4
- *           +  -  ×  ÷  ^  √  (  )
+ *           +  -  ×  ÷  ^  √  !  (  )
  *
  * Precedence (lowest → highest):
  *   1. + -
  *   2. × ÷
  *   3. ^ (right-associative)
  *   4. unary - , √ (prefix, applies to next atom)
- *   5. atoms: numbers, (expr)
+ *   5. ! (postfix, binds to the immediately preceding atom — 4!^2 is (4!)^2)
+ *   6. atoms: numbers, (expr)
  *
  * Returns { value, fourCount, error }
  * Does NOT enforce exactly-four-fours — that's the validator's job.
@@ -27,7 +28,19 @@ type Token =
   | { kind: 'lparen' }
   | { kind: 'rparen' }
   | { kind: 'sqrt' }
+  | { kind: 'factorial' }
   | { kind: 'eof' };
+
+function factorial(n: number): number {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new Error('Factorial requires a non-negative integer');
+  }
+  let result = 1;
+  for (let i = 2; i <= n && isFinite(result); i++) {
+    result *= i;
+  }
+  return result;
+}
 
 function tokenize(input: string): Token[] {
   const tokens: Token[] = [];
@@ -69,6 +82,7 @@ function tokenize(input: string): Token[] {
     if (ch === '÷') { tokens.push({ kind: 'op', op: '÷' }); i++; continue; }
     if (ch === '^') { tokens.push({ kind: 'op', op: '^' }); i++; continue; }
     if (ch === '√') { tokens.push({ kind: 'sqrt' }); i++; continue; }
+    if (ch === '!') { tokens.push({ kind: 'factorial' }); i++; continue; }
     if (ch === '(') { tokens.push({ kind: 'lparen' }); i++; continue; }
     if (ch === ')') { tokens.push({ kind: 'rparen' }); i++; continue; }
 
@@ -150,7 +164,7 @@ class Parser {
     return base;
   }
 
-  // unary = '-' unary | '√' unary | atom
+  // unary = '-' unary | '√' unary | postfix
   private unary(): number {
     const t = this.peek();
 
@@ -166,7 +180,17 @@ class Parser {
       return Math.sqrt(val);
     }
 
-    return this.atom();
+    return this.postfix();
+  }
+
+  // postfix = atom ('!')*
+  private postfix(): number {
+    let val = this.atom();
+    while (this.peek().kind === 'factorial') {
+      this.consume();
+      val = factorial(val);
+    }
+    return val;
   }
 
   // atom = number | '(' expr ')'

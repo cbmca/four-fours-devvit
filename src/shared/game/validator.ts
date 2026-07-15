@@ -44,5 +44,5 @@ export function validateExpression(
  * Used for leaderboard scoring (fewer operators = more elegant).
  */
 export function countOperators(expression: string): number {
-  return (expression.match(/[+\-×÷^√]/g) ?? []).length;
+  return (expression.match(/[+\-×÷^√!]/g) ?? []).length;
 }
